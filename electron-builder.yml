@@ -1,0 +1,64 @@
+# Build: npm run dist (current OS) or dist:win / dist:mac / dist:linux.
+# Releases are built by .github/workflows/release.yml when a v* tag is pushed.
+# Every target installs per-user: no admin rights, no UAC prompt.
+# Artifact names carry no version, so README links can use releases/latest/download/<name>.
+appId: info.newsgrid.desktop
+productName: NewsGrid
+copyright: NewsGrid
+directories:
+  output: dist
+  buildResources: resources
+files:
+  - src/**/*
+  - package.json
+
+win:
+  target:
+    - target: nsis                 # per-user installer, %LOCALAPPDATA%\Programs, no UAC
+      arch: [x64]                  # also runs on Windows on ARM (emulated)
+    - target: portable             # single .exe, no install at all
+      arch: [x64]
+  icon: resources/icon.png
+nsis:
+  oneClick: true
+  perMachine: false                # never asks for elevation
+  allowElevation: false
+  runAfterFinish: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: NewsGrid
+  artifactName: NewsGrid-Setup.${ext}
+portable:
+  artifactName: NewsGrid-Portable.${ext}
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip                  # used by the in-app updater and install-mac.sh
+      arch: [arm64, x64]
+  category: public.app-category.news
+  icon: resources/icon.png
+  # Ad-hoc signature (no Apple Developer ID yet). Required for Apple silicon to run the
+  # app at all after electron-builder modifies the bundle. For a real Developer ID,
+  # replace "-" with the identity and set the notarisation env vars in the workflow.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  artifactName: NewsGrid-mac-${arch}.${ext}
+dmg:
+  artifactName: NewsGrid-mac-${arch}.${ext}
+  writeUpdateInfo: false
+
+linux:
+  target: [AppImage]
+  category: Network
+  icon: resources/icon.png
+  maintainer: NewsGrid
+  artifactName: NewsGrid-linux-${arch}.${ext}
+
+publish:
+  provider: github
+  owner: vanbaalon
+  repo: NewsGridAppPrototype
+  releaseType: draft              # the workflow publishes it once all builds are uploaded

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'">
+    <title>NewsGrid · Composite image</title>
+    <!-- A stand-alone tool: same as webapp/compose.php, nothing to do with the tiles.
+         Layout and styles are ported from compose.php; compose.js and compose.templates.js
+         are copied unchanged from webapp/ by scripts/sync-app-from-webapp.mjs. -->
+    <link rel="stylesheet" href="compose.css">
+</head>
+<body>
+    <header class="topbar">
+        <span style="font-weight:600;">NewsGrid · Composite image</span>
+        <span style="font-size: 13px; opacity: 0.85;">Everything stays on this computer.</span>
+    </header>
+
+    <div class="layout">
+        <!-- LEFT: Sources & Templates -->
+        <aside class="panel">
+            <h3>Images</h3>
+            <div id="dropzone">
+                <strong>Drop images here</strong>, click to browse,<br>
+                or <kbd>Ctrl/⌘ + V</kbd> to paste
+                <div class="hint">JPG, PNG, WebP, GIF · up to 15 MB each · max 12 images</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple hidden>
+            <div class="row">
+                <button class="btn ghost" id="clearImagesBtn">Clear all</button>
+            </div>
+            <div class="error" id="errorMsg"></div>
+            <div class="slots-list" id="slotsList"></div>
+
+            <div class="sep"></div>
+            <h3>Template</h3>
+            <div class="field">
+                <label for="numSlots">Slots</label>
+                <select id="numSlots">
+                    <option value="2" selected>2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                </select>
+            </div>
+            <div class="templates" id="templates"></div>
+        </aside>
+
+        <!-- MIDDLE: Editor + Preview -->
+        <main class="panel">
+            <h3>Editor</h3>
+            <div id="canvasWrap">
+                <canvas id="editorCanvas" width="960" height="540"></canvas>
+            </div>
+            <div class="hint" style="margin-top:6px;">
+                Drag inside a slot to reposition · scroll to zoom · click an empty slot to upload one image
+            </div>
+            <!-- Gap warning -->
+            <div id="gapWarning" style="display:none; margin-top:8px; padding:10px 14px; background:#fef2f2; border:1px solid #fca5a5; border-radius:6px; color:#991b1b; font-size:13px; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span style="flex:1;">&#9888;&#xFE0F; Some images do not fully cover their slots. Adjust zoom or position, or use <strong>Fill slot</strong> to restore safe cover mode before exporting.</span>
+                <button class="btn ghost" id="fillAllBtn" style="flex-shrink:0; font-size:12px; padding:5px 10px;">Fill all slots</button>
+            </div>
+            <div class="sep"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px; margin-bottom:4px;">
+                <h3 style="margin:0;">Preview (export-accurate)</h3>
+                <button class="btn ghost" id="fullscreenBtn" style="font-size:12px; padding:5px 10px;" title="Open full screen (double-click preview to do the same)">⛶ Full screen</button>
+            </div>
+            <div id="previewWrap">
+                <canvas id="previewCanvas" width="1000" height="563"></canvas>
+            </div>
+            <div class="preview-note">Right-click → "Save image as…" &middot; double-click for full screen &middot; or use Download.</div>
+        </main>
+
+        <!-- Full-screen overlay: rendered at export resolution on demand -->
+
+        <!-- RIGHT: Slot edit + Output + Borders -->
+        <aside class="panel">
+            <div id="slotControls">
+                <div id="slotControlsBody" class="disabled">
+                    <div class="hint" id="slotHint" style="margin-bottom:8px;">Click a slot in the editor to select it. Click again to deselect. Press <kbd>Esc</kbd> or <kbd>Backspace</kbd> to remove the image.</div>
+                    <div class="row">
+                        <button class="btn ghost" id="zoomOutBtn">− Zoom</button>
+                        <button class="btn ghost" id="zoomInBtn">+ Zoom</button>
+                    </div>
+                    <div class="row" style="margin-top:6px;">
+                        <button class="btn ghost" id="coverBtn">Cover</button>
+                        <button class="btn ghost" id="resetSlotBtn">Reset pos.</button>
+                    </div>
+                    <div class="row" style="margin-top:6px;">
+                        <button class="btn" id="fillSlotBtn" title="Set cover mode and reset position so image fully covers the slot">&#10003; Fill slot</button>
+                        <button class="btn ghost" id="replaceSlotBtn">Replace…</button>
+                        <button class="btn danger" id="removeSlotBtn">Remove</button>
+                    </div>
+                    <div class="sep"></div>
+                    <div class="field">
+                        <label>Border px</label>
+                        <input type="number" id="slotBorderWidth" min="0" max="40" value="0">
+                        <input type="color" id="slotBorderColor" value="#ffffff">
+                    </div>
+                </div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="field">
+                <label>Width</label>
+                <input type="number" id="outWidth" min="32" max="4096" value="1000">
+                <label style="min-width:auto">&times;</label>
+                <input type="number" id="outHeight" min="32" max="4096" value="563">
+            </div>
+            <div class="sep"></div>
+            <div class="field">
+                <label>Gap px</label>
+                <input type="number" id="gapPx" min="0" max="80" value="10">
+            </div>
+
+            <div class="sep"></div>
+            <div class="field">
+                <label>Format</label>
+                <select id="exportFormat">
+                    <option value="png">PNG</option>
+                    <option value="jpeg" selected>JPEG</option>
+                    <option value="webp">WebP</option>
+                </select>
+            </div>
+            <button class="btn" id="downloadBtn" style="width:100%;">⬇ Download composed image</button>
+            <div class="hint">All processing happens in your browser. Images are never uploaded.</div>
+        </aside>
+    </div>
+    <script src="compose.templates.js"></script>
+    <div id="fsOverlay"><img id="fsImg" alt=""></div>
+    <script src="compose.js"></script>
+</body>
+</html>

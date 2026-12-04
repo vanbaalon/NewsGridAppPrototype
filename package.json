@@ -1,0 +1,34 @@
+{
+  "name": "newsgrid-desktop",
+  "productName": "NewsGrid",
+  "version": "0.1.0",
+  "description": "News front pages side by side, as live tiles",
+  "main": "src/main/main.js",
+  "author": "Nikolay",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "sync": "node ../scripts/sync-app-from-webapp.mjs",
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "icons": "qlmanage -t -s 1024 -o resources resources/icon.svg && mv resources/icon.svg.png resources/icon.png",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux",
+    "release": "electron-builder --publish always"
+  },
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://github.com/vanbaalon/NewsGridAppPrototype",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vanbaalon/NewsGridAppPrototype.git"
+  }
+}

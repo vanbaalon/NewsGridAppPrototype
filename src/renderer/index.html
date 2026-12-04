@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'none'">
+    <title>NewsGrid</title>
+    <link rel="stylesheet" href="grid.css">
+</head>
+<body>
+    <header id="toolbar" class="ng-toolbar">
+        <div class="tb-brand" title="NewsGrid">News<b>Grid</b></div>
+
+        <nav class="tb-seg tb-regions" id="regions" aria-label="Region">
+            <a href="#" data-region="uk" title="UK sources (Ctrl/⌘ 1, or press x)"><span class="flag">🇬🇧</span></a>
+            <a href="#" data-region="us" title="US sources (Ctrl/⌘ 2, or press x)"><span class="flag">🇺🇸</span></a>
+            <a href="#" data-region="ca" title="Canadian sources (Ctrl/⌘ 3, or press x)"><span class="flag">🇨🇦</span></a>
+        </nav>
+
+        <div id="sources" class="tb-sources" aria-label="Sources: click to show or hide, drag to reorder"></div>
+
+        <button id="addUrlButton" class="tb-btn" title="Add a news site to the grid (Ctrl/⌘ N)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add URL
+        </button>
+
+        <div class="tb-seg">
+            <button id="scaleDown" class="tb-icon" title="Smaller tiles (−)" aria-label="Smaller tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+            <span id="scaleLabel" class="tb-muted">60%</span>
+            <button id="scaleUp" class="tb-icon" title="Larger tiles (+)" aria-label="Larger tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></button>
+        </div>
+
+        <button id="countdown" class="tb-muted tb-plain" title="Every few minutes NewsGrid checks each front page for new stories with one small request, and reloads only the tiles that have them. Click to check now. Reload everything: Ctrl/⌘ Shift R."></button>
+
+        <span class="tb-spacer"></span>
+
+        <button id="updateButton" class="tb-btn tb-update" hidden></button>
+
+        <button id="composeButton" class="tb-cta" title="Composite image: combine your own pictures into one image (Ctrl/⌘ K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="tb-hide-md">Composite image</span>
+        </button>
+
+        <button id="settingsButton" class="tb-icon" title="Settings (Ctrl/⌘ ,)" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </header>
+
+    <!-- Grid of tiles. Each .tile-body is a placeholder; the live page is a native
+         view that the main process positions exactly over it. -->
+    <main id="grid"></main>
+
+    <!-- One tile, full window -->
+    <section id="stage" hidden>
+        <div class="stage-bar">
+            <button class="tb-icon" data-nav="back" title="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <button class="tb-icon" data-nav="forward" title="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <button class="tb-icon" data-nav="reload" title="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
+            <button class="tb-icon" data-nav="home" title="Back to the front page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            <span id="stageUrl" class="stage-url"></span>
+            <button class="tb-btn" data-nav="external" title="Open this page in your web browser">Open in browser</button>
+            <button class="tb-btn primary" id="collapseButton" title="Back to grid (Esc)">Back to grid</button>
+        </div>
+        <div id="stageBody" class="stage-body"></div>
+    </section>
+
+    <dialog id="addUrlDialog" aria-labelledby="addUrlTitle">
+        <form method="dialog" id="addUrlForm">
+            <h2 id="addUrlTitle">Add a news site</h2>
+            <p>Enter the address of a front page. It is added as the first tile.</p>
+            <input type="text" id="addUrlInput" placeholder="www.example.com" autocomplete="off" spellcheck="false">
+            <div class="dlg-error" id="addUrlError"></div>
+            <div class="dlg-actions">
+                <button type="button" data-close>Cancel</button>
+                <button type="submit" class="primary">Add</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+        <form method="dialog" id="settingsForm">
+            <h2 id="settingsTitle">Settings</h2>
+            <label class="dlg-row">Max rows <input type="number" id="setRows" min="1" max="8"></label>
+            <label class="dlg-row">Max columns <input type="number" id="setCols" min="1" max="8"></label>
+            <label class="dlg-row">Check for new stories every (minutes) <input type="number" id="setRefresh" min="1" max="120"></label>
+            <label class="tb-switch dlg-row">
+                <input type="checkbox" id="setAdblock"><span class="tb-switch-track"></span>
+                Block ads and trackers (saves memory)
+            </label>
+            <p class="dlg-note">Each tile is a full web page, so many tiles need a lot of memory. Hidden tiles use none.</p>
+            <div class="dlg-actions">
+                <button type="button" id="resetRegionButton" class="danger-text">Reset this region's sites</button>
+                <span class="tb-spacer"></span>
+                <button type="button" data-close>Cancel</button>
+                <button type="submit" class="primary">Save</button>
+            </div>
+            <p class="dlg-note" id="versionNote"></p>
+        </form>
+    </dialog>
+
+    <script src="grid.js"></script>
+</body>
+</html>
