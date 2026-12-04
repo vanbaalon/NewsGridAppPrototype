@@ -1,7 +1,7 @@
 {
   "name": "newsgrid-desktop",
   "productName": "NewsGrid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "News front pages side by side, as live tiles",
   "main": "src/main/main.js",
   "author": "Nikolay",
