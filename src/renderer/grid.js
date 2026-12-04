@@ -485,6 +485,8 @@
         settings = state.settings;
         sources = state.sources;
         state.tiles.forEach(st => tileState.set(st.id, st));
+        $('appVersion').textContent = 'v' + state.version;
+        $('appVersion').title = `NewsGrid ${state.version}`;
         $('versionNote').textContent = `NewsGrid ${state.version} · sources v${sources.storageVersion}`;
 
         setupToolbar();
